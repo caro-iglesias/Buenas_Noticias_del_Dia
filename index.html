@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<!-- 
+  =====================================================
+  BUENAS NOTICIAS DEL DÍA 🌻
+  Microproyecto de Humanidades Digitales
+  Creado por: Carolina Iglesias · 2026
+  =====================================================
+  
+  ESTRUCTURA GENERAL DE ESTA PÁGINA:
+  1. <head>  → metadatos, fuentes y estilos CSS
+  2. <body>  → todo el contenido visible
+     - nav       → barra de navegación superior
+     - sections  → secciones/páginas que se muestran u ocultan con JS
+     - footer    → pie de página
+  3. <script> → lógica en JavaScript al final del archivo
+  =====================================================
+-->
+<html lang="es">
+
+<head>
+  <!-- Metadatos básicos: le dicen al navegador cómo mostrar la página -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buenas Noticias del Día 🌻</title>
+
+  <!-- 
+    Importamos fuentes de Google Fonts.
+    "Fraunces" es una fuente serif elegante para títulos.
+    "Nunito" es una fuente redondeada y fácil de leer para el cuerpo de texto.
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;1,400&family=Nunito:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- 
+    =====================================================
+    ESTILOS CSS
+    CSS (Cascading Style Sheets) controla la apariencia
+    visual: colores, fuentes, tamaños, espaciados, etc.
+    =====================================================
+  -->
+  <style>
+
+    /* 
+      Variables CSS → son como "constantes" de diseño.
+      Definiéndolas aquí podemos cambiar toda la paleta
+      desde un solo lugar. Se usan con var(--nombre).
+    */
+    :root {
+      --sol:        #F4A942;   /* naranja dorado cálido */
+      --sol-claro:  #FDE8C0;   /* amarillo muy suave */
+      --coral:      #E8735A;   /* coral vibrante */
+      --coral-suave:#FDEBD8;   /* coral muy pálido */
+      --verde:      #5BAD8F;   /* verde menta fresco */
+      --verde-claro:#D6F0E6;   /* verde muy suave */
+      --fondo:      #FFF9F0;   /* blanco cálido como papel */
+      --texto:      #3A2E28;   /* café oscuro, más suave que el negro puro */
+      --texto-suave:#7A6A60;   /* café medio para subtítulos */
+      --blanco:     #FFFFFF;
+      --sombra:     0 4px 20px rgba(244,169,66,0.15);
+      --radio:      16px;       /* redondeado de las esquinas */
+    }
+
+    /* Reset básico: elimina márgenes/rellenos predeterminados del navegador */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box; /* el padding no aumenta el tamaño del elemento */
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--fondo);
+      color: var(--texto);
+      min-height: 100vh; /* al menos toda la altura de la pantalla */
+      display: flex;
+      flex-direction: column; /* apila hijos verticalmente */
+    }
+
+    /* ── BARRA DE NAVEGACIÓN ── */
+    nav {
+      background: var(--blanco);
+      border-bottom: 3px solid var(--sol-claro);
+      padding: 14px 32px;
+      display: flex;
+      justify-content: space-between; /* logo a la izq, links a la der */
+      align-items: center;
+      position: sticky; /* se queda visible al hacer scroll */
+      top: 0;
+      z-index: 100; /* aparece encima de todo */
+      box-shadow: var(--sombra);
+    }
+
+    .nav-logo {
+      font-family: 'Fraunces', serif;
+      font-size: 1.35rem;
+      color: var(--coral);
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: -0.3px;
+    }
+    .nav-logo span { color: var(--sol); }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Botones de navegación */
+    .nav-btn {
+      background: none;
+      border: 2px solid transparent;
+      padding: 7px 16px;
+      border-radius: 30px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--texto-suave);
+      cursor: pointer;
+      transition: all 0.25s ease; /* animación suave al hacer hover */
+    }
+    .nav-btn:hover, .nav-btn.activo {
+      background: var(--sol-claro);
+      border-color: var(--sol);
+      color: var(--texto);
+    }
+
+    /* ── CONTENIDO PRINCIPAL ── */
+    main {
+      flex: 1; /* ocupa todo el espacio disponible entre nav y footer */
+      padding: 40px 20px;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto; /* centra horizontalmente */
+    }
+
+    /* 
+      Las "secciones" son como páginas dentro de la misma página.
+      Con JavaScript las mostramos u ocultamos cambiando
+      la clase "activa" (display: block vs display: none).
+    */
+    .seccion { display: none; }
+    .seccion.activa { display: block; }
+
+    /* ── SECCIÓN INICIO ── */
+    .inicio-hero {
+      text-align: center;
+      padding: 20px 0 40px;
+    }
+
+    .emoji-sol {
+      font-size: 4rem;
+      display: block;
+      margin-bottom: 16px;
+      animation: girar 8s linear infinite; /* gira lentamente */
+    }
+
+    /* Animación de rotación */
+    @keyframes girar {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    .inicio-hero h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.8rem, 5vw, 2.8rem); /* tamaño responsivo */
+      color: var(--coral);
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .inicio-hero p {
+      color: var(--texto-suave);
+      font-size: 1.05rem;
+      max-width: 500px;
+      margin: 0 auto 40px;
+      line-height: 1.6;
+    }
+
+    /* Contenedor de los 3 botones de estado de ánimo */
+    .mood-grid {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap; /* si no caben en una fila, bajan a la siguiente */
+      margin-top: 8px;
+    }
+
+    /* Cada botón de estado de ánimo */
+    .mood-btn {
+      background: var(--blanco);
+      border: 3px solid var(--sol-claro);
+      border-radius: var(--radio);
+      padding: 24px 28px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+      min-width: 160px;
+      box-shadow: var(--sombra);
+    }
+    .mood-btn:hover {
+      transform: translateY(-6px); /* sube un poco al pasar el mouse */
+      border-color: var(--sol);
+      box-shadow: 0 10px 30px rgba(244,169,66,0.25);
+    }
+    .mood-btn .emoji {
+      font-size: 2.8rem;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .mood-btn .etiqueta {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--texto);
+    }
+
+    /* Colores distintos para cada botón */
+    .mood-btn.bien-btn:hover      { border-color: var(--verde); box-shadow: 0 10px 30px rgba(91,173,143,0.25); }
+    .mood-btn.regular-btn:hover   { border-color: var(--sol); }
+    .mood-btn.mal-btn:hover       { border-color: var(--coral); box-shadow: 0 10px 30px rgba(232,115,90,0.25); }
+
+    /* ── SECCIÓN NOTICIAS ── */
+    .mensaje-bienvenida {
+      background: linear-gradient(135deg, var(--sol-claro), var(--coral-suave));
+      border-left: 5px solid var(--sol);
+      border-radius: var(--radio);
+      padding: 24px 28px;
+      margin-bottom: 36px;
+      font-size: 1.1rem;
+      line-height: 1.7;
+      color: var(--texto);
+    }
+    .mensaje-bienvenida strong {
+      color: var(--coral);
+      font-size: 1.2rem;
+    }
+
+    /* Título de la sección de noticias */
+    .noticias-titulo {
+      font-family: 'Fraunces', serif;
+      font-size: 1.5rem;
+      color: var(--texto);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Cuadrícula de tarjetas de noticias */
+    .noticias-grid {
+      display: grid;
+      /* 
+        grid-template-columns: auto-fill significa "mete tantas columnas como quepan".
+        minmax(260px, 1fr) significa: mínimo 260px, máximo que ocupe el espacio disponible.
+      */
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    /* Tarjeta individual de noticia */
+    .tarjeta {
+      background: var(--blanco);
+      border-radius: var(--radio);
+      overflow: hidden; /* la imagen no se sale de las esquinas redondeadas */
+      box-shadow: var(--sombra);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      text-decoration: none; /* quita el subrayado del enlace */
+      color: inherit; /* hereda el color del padre */
+      display: flex;
+      flex-direction: column;
+    }
+    .tarjeta:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 35px rgba(244,169,66,0.22);
+    }
+
+    /* Imagen/thumbnail de la tarjeta */
+    .tarjeta-thumb {
+      width: 100%;
+      height: 170px;
+      object-fit: cover; /* la imagen llena el espacio sin deformarse */
+      background-color: var(--sol-claro); /* fallback si no carga la imagen */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+    }
+
+    /* Texto de la tarjeta */
+    .tarjeta-cuerpo {
+      padding: 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tarjeta-fuente {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--verde);
+    }
+    .tarjeta-titulo {
+      font-family: 'Fraunces', serif;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      color: var(--texto);
+      font-weight: 700;
+    }
+    .tarjeta-desc {
+      font-size: 0.82rem;
+      color: var(--texto-suave);
+      line-height: 1.55;
+      flex: 1;
+    }
+    .tarjeta-leer {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--coral);
+      text-decoration: none;
+    }
+    .tarjeta-leer::after {
+      content: " →"; /* agrega una flecha después del texto */
+    }
+
+    /* ── BOTÓN VOLVER AL INICIO ── */
+    .btn-volver {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--blanco);
+      border: 2px solid var(--sol);
+      color: var(--texto);
+      padding: 10px 22px;
+      border-radius: 30px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-bottom: 32px;
+      transition: all 0.25s ease;
+      box-shadow: var(--sombra);
+    }
+    .btn-volver:hover {
+      background: var(--sol);
+      color: var(--blanco);
+    }
+
+    /* ── SECCIÓN ACERCA DE ── */
+    .acerca-card {
+      background: var(--blanco);
+      border-radius: var(--radio);
+      padding: 40px;
+      box-shadow: var(--sombra);
+      max-width: 640px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .acerca-card .icono { font-size: 3.5rem; margin-bottom: 20px; }
+    .acerca-card h2 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.8rem;
+      color: var(--coral);
+      margin-bottom: 20px;
+    }
+    .acerca-card p {
+      font-size: 1rem;
+      color: var(--texto);
+      line-height: 1.75;
+      margin-bottom: 16px;
+    }
+    .acerca-badge {
+      display: inline-block;
+      background: var(--sol-claro);
+      color: var(--coral);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 16px;
+      border-radius: 30px;
+      margin-top: 8px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--texto);
+      color: var(--sol-claro);
+      text-align: center;
+      padding: 20px;
+      font-size: 0.85rem;
+      letter-spacing: 0.3px;
+    }
+    footer span { color: var(--sol); font-weight: 700; }
+
+    /* ── RESPONSIVIDAD ── 
+       En pantallas pequeñas (celular) ajustamos algunos tamaños.
+       @media aplica estilos solo cuando se cumple la condición.
+    */
+    @media (max-width: 600px) {
+      nav { padding: 12px 16px; }
+      .nav-logo { font-size: 1.1rem; }
+      .nav-btn { font-size: 0.8rem; padding: 6px 12px; }
+      main { padding: 24px 16px; }
+      .mood-grid { flex-direction: column; align-items: center; }
+      .mood-btn { width: 100%; max-width: 300px; }
+      .acerca-card { padding: 28px 20px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 
+    =====================================================
+    BARRA DE NAVEGACIÓN
+    Contiene el logo y los botones de navegación.
+    Los botones llaman a la función mostrarSeccion() del JS.
+    =====================================================
+  -->
+  <nav>
+    <!-- Al hacer clic en el logo regresamos al inicio -->
+    <div class="nav-logo" onclick="mostrarSeccion('inicio')">
+      🌻 <span>Buenas</span>Noticias
+    </div>
+
+    <div class="nav-links">
+      <button class="nav-btn activo" onclick="mostrarSeccion('inicio')">Inicio</button>
+      <button class="nav-btn" onclick="mostrarSeccion('acerca')">Acerca de</button>
+    </div>
+  </nav>
+
+  <!-- 
+    =====================================================
+    CONTENIDO PRINCIPAL
+    Cada <section> es una "pantalla" distinta.
+    Solo la que tenga la clase "activa" será visible.
+    =====================================================
+  -->
+  <main>
+
+    <!-- ══════════════════════════════════════
+         SECCIÓN 1: INICIO (pantalla principal)
+         ══════════════════════════════════════ -->
+    <section id="inicio" class="seccion activa">
+      <div class="inicio-hero">
+
+        <!-- Emoji animado -->
+        <span class="emoji-sol">🌞</span>
+
+        <h1>¡Hola! ¿Cómo te sientes hoy?</h1>
+        <p>
+          Elige cómo estás y te compartimos 5 buenas noticias<br>
+          para alegrar o mejorar tu día. 💛
+        </p>
+
+        <!-- 
+          Los tres botones de estado de ánimo.
+          Al hacer clic llaman a mostrarNoticias() con un argumento diferente.
+        -->
+        <div class="mood-grid">
+
+          <button class="mood-btn bien-btn" onclick="mostrarNoticias('muybien')">
+            <span class="emoji">🥳</span>
+            <span class="etiqueta">Muy bien</span>
+          </button>
+
+          <button class="mood-btn regular-btn" onclick="mostrarNoticias('bien')">
+            <span class="emoji">🙂</span>
+            <span class="etiqueta">Bien</span>
+          </button>
+
+          <button class="mood-btn mal-btn" onclick="mostrarNoticias('notanbien')">
+            <span class="emoji">😔</span>
+            <span class="etiqueta">No tan bien</span>
+          </button>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         SECCIÓN 2: NOTICIAS
+         El contenido se inyecta dinámicamente
+         desde JavaScript según el estado de ánimo.
+         ══════════════════════════════════════ -->
+    <section id="noticias" class="seccion">
+
+      <!-- Botón para regresar al inicio -->
+      <button class="btn-volver" onclick="mostrarSeccion('inicio')">
+        ← Volver al inicio
+      </button>
+
+      <!-- 
+        Aquí JavaScript escribirá el mensaje personalizado
+        y las tarjetas de noticias. El id nos sirve para
+        encontrar este elemento desde JS con getElementById().
+      -->
+      <div id="contenido-noticias"></div>
+
+    </section>
+
+    <!-- ══════════════════════════════════════
+         SECCIÓN 3: ACERCA DE
+         ══════════════════════════════════════ -->
+    <section id="acerca" class="seccion">
+
+      <button class="btn-volver" onclick="mostrarSeccion('inicio')">
+        ← Volver al inicio
+      </button>
+
+      <div class="acerca-card">
+        <div class="icono">📰✨</div>
+        <h2>Acerca de este proyecto</h2>
+
+        <p>
+          ¡Hola! Este es mi primer microproyecto de Humanidades Digitales
+          con el que quiero dar un poco de alegría compartiéndoles buenas
+          noticias que muchas veces quedan en el olvido o que no son tan
+          virales como las malas.
+        </p>
+
+        <p>
+          Porque en un mundo donde los titulares negativos dominan las pantallas,
+          creo que detenerse un momento a leer algo esperanzador puede hacer
+          una gran diferencia en cómo vivimos el día a día. 🌱
+        </p>
+
+        <span class="acerca-badge">Humanidades Digitales · 2026</span>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- 
+    =====================================================
+    PIE DE PÁGINA (FOOTER)
+    =====================================================
+  -->
+  <footer>
+    Creado con 💛 por <span>Carolina Iglesias</span> · 2026
+  </footer>
+
+
+  <!-- 
+    =====================================================
+    JAVASCRIPT
+    El <script> va al final del <body> para que el HTML
+    ya esté cargado cuando el JS intente usarlo.
+    =====================================================
+  -->
+  <script>
+
+    // ─────────────────────────────────────────────────
+    // DATOS DE NOTICIAS
+    // Cada noticia es un objeto con varias propiedades.
+    // El array noticias[] agrupa las 5 noticias.
+    // ─────────────────────────────────────────────────
+
+    const noticias = [
+
+      {
+        emoji: "🐆",   // Se muestra si no hay imagen externa
+        fuente: "CNN en Español / Gaceta UNAM",
+        titulo: "¡Los jaguares regresan! Su población creció un 10% en México",
+        descripcion:
+          "La Alianza Nacional para la Conservación del Jaguar reportó que la población del felino más grande de América pasó de 4,100 a 5,326 ejemplares gracias a 14 áreas protegidas en 15 estados del país.",
+        url: "https://www.gaceta.unam.mx/crecio-10-la-poblacion-de-jaguares-en-mexico/"
+      },
+
+      {
+        emoji: "🤖",
+        fuente: "Chilango / Secihti",
+        titulo: "México lanza su primer Mundial de Robótica para niños y jóvenes",
+        descripcion:
+          "El gobierno federal, a través de la Secretaría de Ciencia e Innovación, organiza la Copa FutBot MX: un torneo de robótica con IA para estudiantes de todo el país, con 55 sedes y 38 instituciones participantes.",
+        url: "https://www.chilango.com/noticias/el-futbol-llegara-a-todo-mexico-en-2026-que-es-el-mundial-social/"
+      },
+
+      {
+        emoji: "⛸️",
+        fuente: "Tec de Monterrey",
+        titulo: "Donovan Carrillo, ¡a los Juegos Olímpicos de Invierno Milano-Cortina 2026!",
+        descripcion:
+          "El patinador artístico mexicano obtuvo su clasificación olímpica al ganar la medalla de bronce en el clasificatorio de Beijing. México participará por quinta vez consecutiva en unos Juegos de Invierno.",
+        url: "https://conecta.tec.mx/es/noticias/nacional/deportes/esto-es-lo-que-viene-para-mexico-en-el-deporte-para-el-2026"
+      },
+
+      {
+        emoji: "🌿",
+        fuente: "Mongabay Latam / CNN",
+        titulo: "Argentina: el yaguareté regresa a casa tras 70 años de extinción local",
+        descripcion:
+          "Gracias al proyecto Iberá de Rewilding Argentina, el jaguar volvió a los Esteros del Corriente y ha logrado nuevos nacimientos, restaurando el ecosistema original de la región.",
+        url: "https://cnnespanol.cnn.com/2025/09/17/latinoamerica/esperanza-jaguar-america-cte-llamado-tierra"
+      },
+
+      {
+        emoji: "📚",
+        fuente: "Milenio Cultura",
+        titulo: "La Feria Internacional del Libro de Coyoacán cerró con gran éxito",
+        descripcion:
+          "La feria literaria más querida de la Ciudad de México concluyó con una gran asistencia de lectoras y lectores. Ya se anunció al Líbano como país invitado de honor para la edición 2027.",
+        url: "https://www.milenio.com/cultura"
+      }
+
+    ];
+
+
+    // ─────────────────────────────────────────────────
+    // MENSAJES PERSONALIZADOS SEGÚN ESTADO DE ÁNIMO
+    // Un objeto donde cada llave corresponde a un mood.
+    // ─────────────────────────────────────────────────
+
+    const mensajes = {
+      muybien: {
+        icono: "🥳",
+        texto: "¡Qué bueno que todo va muy bien! Aquí 5 noticias para alegrar más tu día."
+      },
+      bien: {
+        icono: "🌼",
+        texto: "¡Qué bueno que las cosas van bien! Espero que estas noticias te alegren y mejoren tu día."
+      },
+      notanbien: {
+        icono: "🤗",
+        texto: "¡De verdad espero que las cosas mejoren! Te comparto 5 noticias para alegrar tu día. ¡Espero te gusten!"
+      }
+    };
+
+
+    // ─────────────────────────────────────────────────
+    // FUNCIÓN: mostrarSeccion(id)
+    // Oculta todas las secciones y muestra solo la
+    // que tiene el id indicado.
+    // También actualiza qué botón del nav está activo.
+    // ─────────────────────────────────────────────────
+
+    function mostrarSeccion(id) {
+
+      // querySelectorAll devuelve todos los elementos que coincidan con el selector
+      const secciones = document.querySelectorAll('.seccion');
+      secciones.forEach(s => s.classList.remove('activa')); // oculta todas
+
+      document.getElementById(id).classList.add('activa');  // muestra la elegida
+
+      // Actualiza la clase "activo" en los botones del nav
+      const navBtns = document.querySelectorAll('.nav-btn');
+      navBtns.forEach(btn => btn.classList.remove('activo'));
+
+      // Marca como activo el botón que corresponde a la sección
+      if (id === 'inicio') navBtns[0].classList.add('activo');
+      if (id === 'acerca') navBtns[1].classList.add('activo');
+
+      // Lleva la vista al tope de la página
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+
+    // ─────────────────────────────────────────────────
+    // FUNCIÓN: mostrarNoticias(mood)
+    // Construye el HTML de las tarjetas y lo inyecta
+    // en el div#contenido-noticias.
+    // ─────────────────────────────────────────────────
+
+    function mostrarNoticias(mood) {
+
+      // Obtenemos el mensaje para este mood
+      const m = mensajes[mood];
+
+      // innerHTML nos permite escribir HTML como texto
+      // Usamos template literals (backtick ``) para mezclar variables con HTML
+      let html = `
+        <div class="mensaje-bienvenida">
+          ${m.icono} <strong>${m.icono} ¡Hola!</strong><br>
+          ${m.texto}
+        </div>
+
+        <h2 class="noticias-titulo">🌟 Las buenas noticias de hoy</h2>
+
+        <div class="noticias-grid">
+      `;
+
+      // Recorremos el array de noticias y creamos una tarjeta para cada una
+      noticias.forEach(n => {
+        html += `
+          <a class="tarjeta" href="${n.url}" target="_blank" rel="noopener noreferrer">
+            <!-- 
+              target="_blank" abre el enlace en una nueva pestaña.
+              rel="noopener noreferrer" es una buena práctica de seguridad.
+            -->
+            <div class="tarjeta-thumb">${n.emoji}</div>
+            <div class="tarjeta-cuerpo">
+              <span class="tarjeta-fuente">${n.fuente}</span>
+              <div class="tarjeta-titulo">${n.titulo}</div>
+              <p class="tarjeta-desc">${n.descripcion}</p>
+              <span class="tarjeta-leer">Leer nota completa</span>
+            </div>
+          </a>
+        `;
+      });
+
+      html += `</div>`; // cierra noticias-grid
+
+      // Inyectamos el HTML generado en el div del DOM
+      document.getElementById('contenido-noticias').innerHTML = html;
+
+      // Mostramos la sección de noticias
+      mostrarSeccion('noticias');
+    }
+
+  </script>
+
+</body>
+</html>
